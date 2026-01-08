@@ -1,0 +1,66 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+dist-ssr
+.output
+.nitro
+/build/
+/api/
+/server/build
+/public/build
+
+# TanStack
+.tanstack
+
+# Environment files
+.env
+.env.*
+/env
+*.local
+
+# Testing
+test-results
+/test-results/
+playwright-report
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Development
+.DS_Store
+*.log
+*.pid
+*.seed
+*.pid.lock
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+*.tmp
+*.temp
+/tmp/
+
+# Cache directories
+.cache/
+.parcel-cache/
+.vite/
+
+# Documentation examples and specs (optional - uncomment if needed)
+# /specs/
+# /*-examples.md
+# /src/lib/utils/*-examples.md
+
+# Sentry
+.env.sentry-build-plugin
+
+# OS generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
