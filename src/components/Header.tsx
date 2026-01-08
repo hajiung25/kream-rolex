@@ -1,13 +1,8 @@
 import { motion } from "framer-motion";
-import { useTranslation, type Language } from "@/lib/i18n";
+import { useTranslation } from "@/lib/i18n";
 
 export function Header() {
   const { t, language, setLanguage } = useTranslation();
-
-  const languages: { code: Language; label: string }[] = [
-    { code: "en", label: "EN" },
-    { code: "kr", label: "KR" },
-  ];
 
   return (
     <motion.header
@@ -24,27 +19,28 @@ export function Header() {
           {t.header.title}
         </motion.div>
 
-        <div className="flex items-center gap-1 bg-white/5 backdrop-blur-md rounded-full p-1 border border-white/10">
-          {languages.map((lang) => (
-            <button
-              key={lang.code}
-              onClick={() => setLanguage(lang.code)}
-              className={`relative px-4 py-1.5 text-[10px] md:text-xs tracking-widest font-medium transition-colors duration-300 rounded-full ${
-                language === lang.code
-                  ? "text-[#0a0a0a]"
-                  : "text-white/60 hover:text-white/90"
-              }`}
-            >
-              {language === lang.code && (
-                <motion.div
-                  layoutId="activeLanguage"
-                  className="absolute inset-0 bg-[#c9a227] rounded-full"
-                  transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                />
-              )}
-              <span className="relative z-10">{lang.label}</span>
-            </button>
-          ))}
+        <div className="flex items-center text-[10px] md:text-xs tracking-widest">
+          <button
+            onClick={() => setLanguage("en")}
+            className={`transition-all duration-300 ${
+              language === "en"
+                ? "text-white font-bold"
+                : "text-white/50 font-normal hover:text-white/80"
+            }`}
+          >
+            EN
+          </button>
+          <span className="text-white/30 mx-2">/</span>
+          <button
+            onClick={() => setLanguage("kr")}
+            className={`transition-all duration-300 ${
+              language === "kr"
+                ? "text-white font-bold"
+                : "text-white/50 font-normal hover:text-white/80"
+            }`}
+          >
+            KR
+          </button>
         </div>
       </div>
     </motion.header>
