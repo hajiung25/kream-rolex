@@ -1,7 +1,8 @@
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useGLTF, Environment } from "@react-three/drei";
-import { useRef, Suspense } from "react";
+import { useGLTF, Environment, Html, useProgress } from "@react-three/drei";
+import { useRef, Suspense, useState, useEffect } from "react";
 import * as THREE from "three";
+import { motion, AnimatePresence } from "framer-motion";
 
 interface WatchModelProps {
   rotationY: number;
@@ -86,7 +87,48 @@ function WatchModel({
 }
 
 function LoadingFallback() {
-  return null;
+  const { progress } = useProgress();
+  return (
+    <Html center>
+      <div className="flex flex-col items-center gap-4">
+        <div className="w-16 h-16 border-2 border-[#c9a227]/30 border-t-[#c9a227] rounded-full animate-spin" />
+        <span className="text-[#c9a227] text-sm tracking-widest font-light">
+          {Math.round(progress)}%
+        </span>
+      </div>
+    </Html>
+  );
+}
+
+function LoadingOverlay({ isLoading }: { isLoading: boolean }) {
+  return (
+    <AnimatePresence>
+      {isLoading && (
+        <motion.div
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8 }}
+          className="absolute inset-0 z-10 flex items-center justify-center bg-[#0a0a0a]"
+        >
+          <div className="flex flex-col items-center gap-6">
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+              className="w-20 h-20 border-2 border-[#c9a227]/20 border-t-[#c9a227] rounded-full"
+            />
+            <motion.span
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="text-[#c9a227]/70 text-xs tracking-[0.3em] uppercase"
+            >
+              Loading
+            </motion.span>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 }
 
 interface WatchSceneProps {
@@ -110,11 +152,19 @@ export function WatchScene({
   opacity = 1,
   autoRotate = false,
 }: WatchSceneProps) {
+  const [isLoading, setIsLoading] = useState(true);
+  
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div 
-      className="h-full w-full transition-opacity duration-500" 
+      className="relative h-full w-full transition-opacity duration-500" 
       style={{ opacity }}
     >
+      <LoadingOverlay isLoading={isLoading} />
       <Canvas camera={{ position: [0, 0, 4], fov: 50 }}>
         <color attach="background" args={["#0a0a0a"]} />
         
