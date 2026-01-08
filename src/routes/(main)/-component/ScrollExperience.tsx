@@ -1,58 +1,20 @@
 import { motion, useScroll, useTransform, useMotionValueEvent, useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import { WatchScene } from "./WatchScene";
+import { useTranslation } from "@/lib/i18n";
 
-const sections = [
-  {
-    id: "intro",
-    title: "Arctic Night",
-    subtitle: "Rolex Daytona 116509",
-    description: "A masterpiece of horological engineering, wrapped in 18ct white gold with a mesmerizing blue dial.",
-    align: "center" as const,
-  },
-  {
-    id: "dial",
-    title: "The Blue Dial",
-    subtitle: "Sunburst Finish",
-    description: "The mesmerizing blue dial creates an ever-changing play of light and shadow. Three sub-dials provide chronograph functionality.",
-    align: "left" as const,
-  },
-  {
-    id: "bezel",
-    title: "Tachymeter Bezel",
-    subtitle: "400 km/h",
-    description: "The engraved tachymetric scale on the monobloc Cerachrom bezel enables measurement of average speeds.",
-    align: "right" as const,
-  },
-  {
-    id: "crown",
-    title: "Crown & Pushers",
-    subtitle: "Triplock System",
-    description: "The screw-down Triplock crown and chronograph pushers ensure precision control and 100m water resistance.",
-    align: "left" as const,
-  },
-  {
-    id: "case",
-    title: "18ct White Gold",
-    subtitle: "40mm Oyster",
-    description: "Carved from a solid block of 18ct white gold. A paragon of robustness and elegance.",
-    align: "right" as const,
-  },
-  {
-    id: "back",
-    title: "The Caseback",
-    subtitle: "Hermetically Sealed",
-    description: "Inside lies the legendary Calibre 4130, entirely developed and manufactured by Rolex.",
-    align: "left" as const,
-  },
-  {
-    id: "price",
-    title: "₩74,250,000",
-    subtitle: "Available on KREAM",
-    description: "Yes, I'm asking KREAM to give me this.",
-    align: "center" as const,
-  },
-];
+const sectionKeys = ["intro", "dial", "bezel", "crown", "case", "back", "price"] as const;
+type SectionKey = (typeof sectionKeys)[number];
+
+const sectionConfig: Record<SectionKey, { align: "left" | "right" | "center" }> = {
+  intro: { align: "center" },
+  dial: { align: "left" },
+  bezel: { align: "right" },
+  crown: { align: "left" },
+  case: { align: "right" },
+  back: { align: "left" },
+  price: { align: "center" },
+};
 
 export function ScrollExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -146,13 +108,13 @@ export function ScrollExperience() {
       </div>
 
       <div className="relative z-10 pointer-events-none">
-        {sections.map((section, index) => (
+        {sectionKeys.map((key, index) => (
           <ScrollSection
-            key={section.id}
-            section={section}
-            index={index}
+            key={key}
+            sectionKey={key}
+            align={sectionConfig[key].align}
             isFirst={index === 0}
-            isLast={index === sections.length - 1}
+            isLast={index === sectionKeys.length - 1}
           />
         ))}
       </div>
@@ -161,21 +123,24 @@ export function ScrollExperience() {
 }
 
 interface ScrollSectionProps {
-  section: (typeof sections)[0];
-  index: number;
+  sectionKey: SectionKey;
+  align: "left" | "right" | "center";
   isFirst: boolean;
   isLast: boolean;
 }
 
-function ScrollSection({ section, isFirst, isLast }: ScrollSectionProps) {
+function ScrollSection({ sectionKey, align, isFirst, isLast }: ScrollSectionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { amount: 0.4 });
+  const { t } = useTranslation();
+
+  const section = t.sections[sectionKey];
 
   const getAlignmentClasses = () => {
-    if (section.align === "center") {
+    if (align === "center") {
       return "items-center text-center justify-center";
     }
-    if (section.align === "left") {
+    if (align === "left") {
       return "items-start text-left justify-center md:pl-[8%] lg:pl-[12%]";
     }
     return "items-end text-right justify-center md:pr-[8%] lg:pr-[12%]";
@@ -206,8 +171,8 @@ function ScrollSection({ section, isFirst, isLast }: ScrollSectionProps) {
           animate={{ scaleX: isInView ? 1 : 0, opacity: isInView ? 1 : 0 }}
           transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className={`h-px w-16 bg-gradient-to-r from-[#c9a227] to-transparent mb-8 origin-left ${
-            section.align === "right" ? "ml-auto origin-right bg-gradient-to-l from-transparent to-[#c9a227]" : 
-            section.align === "center" ? "mx-auto" : ""
+            align === "right" ? "ml-auto origin-right bg-gradient-to-l from-transparent to-[#c9a227]" : 
+            align === "center" ? "mx-auto" : ""
           }`}
         />
         
@@ -238,7 +203,7 @@ function ScrollSection({ section, isFirst, isLast }: ScrollSectionProps) {
           {section.description}
         </motion.p>
 
-        {section.id === "price" && (
+        {sectionKey === "price" && "cta" in section && (
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: isInView ? 1 : 0, y: isInView ? 0 : 40 }}
@@ -250,7 +215,7 @@ function ScrollSection({ section, isFirst, isLast }: ScrollSectionProps) {
               rel="noopener noreferrer"
               className="mt-12 inline-flex items-center gap-4 rounded-full border border-[#c9a227]/40 px-10 py-5 text-[#c9a227] transition-all duration-700 hover:bg-[#c9a227] hover:text-[#0a0a0a] hover:border-[#c9a227] hover:scale-105 group"
             >
-              <span className="text-sm tracking-widest font-medium">View on KREAM</span>
+              <span className="text-sm tracking-widest font-medium">{section.cta}</span>
               <svg
                 className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-2"
                 fill="none"
