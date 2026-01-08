@@ -1,5 +1,5 @@
 import { motion, useScroll, useTransform, useMotionValueEvent, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { WatchScene } from "./WatchScene";
 import { useTranslation } from "@/lib/i18n";
 
@@ -16,8 +16,22 @@ const sectionConfig: Record<SectionKey, { align: "left" | "right" | "center" }> 
   price: { align: "center" },
 };
 
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+  
+  return isMobile;
+}
+
 export function ScrollExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
   const [watchState, setWatchState] = useState({
     rotationY: 0,
     rotationX: 0,
@@ -61,7 +75,7 @@ export function ScrollExperience() {
   const positionX = useTransform(
     scrollYProgress,
     [0, 0.08, 0.2, 0.35, 0.5, 0.65, 0.8, 0.92, 1],
-    [0, 0, 1.5, -1.8, 1.6, -1.5, 1.8, 0, 0]
+    isMobile ? [0, 0, 0, 0, 0, 0, 0, 0, 0] : [0, 0, 1.5, -1.8, 1.6, -1.5, 1.8, 0, 0]
   );
 
   const positionY = useTransform(
@@ -112,7 +126,7 @@ export function ScrollExperience() {
           <ScrollSection
             key={key}
             sectionKey={key}
-            align={sectionConfig[key].align}
+            align={isMobile ? "center" : sectionConfig[key].align}
             isFirst={index === 0}
             isLast={index === sectionKeys.length - 1}
           />
@@ -133,6 +147,7 @@ function ScrollSection({ sectionKey, align, isFirst, isLast }: ScrollSectionProp
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { amount: 0.4 });
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
 
   const section = t.sections[sectionKey];
 
@@ -146,14 +161,21 @@ function ScrollSection({ sectionKey, align, isFirst, isLast }: ScrollSectionProp
     return "items-end text-right justify-center md:pr-[8%] lg:pr-[12%]";
   };
 
+  const getMinHeight = () => {
+    if (isMobile) {
+      return isFirst ? "100vh" : isLast ? "100vh" : "120vh";
+    }
+    return isFirst ? "100vh" : isLast ? "120vh" : "180vh";
+  };
+
   return (
     <motion.div
       ref={ref}
       className={`flex flex-col px-6 ${getAlignmentClasses()}`}
       style={{ 
-        minHeight: isFirst ? "100vh" : isLast ? "120vh" : "180vh",
-        paddingTop: isFirst ? "35vh" : "30vh",
-        paddingBottom: isLast ? "20vh" : "30vh",
+        minHeight: getMinHeight(),
+        paddingTop: isFirst ? "35vh" : isMobile ? "20vh" : "30vh",
+        paddingBottom: isLast ? "20vh" : isMobile ? "20vh" : "30vh",
       }}
     >
       <motion.div 
@@ -213,7 +235,7 @@ function ScrollSection({ sectionKey, align, isFirst, isLast }: ScrollSectionProp
               href="https://kream.co.kr"
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-12 inline-flex items-center gap-4 rounded-full border border-[#c9a227]/40 px-10 py-5 text-[#c9a227] transition-all duration-700 hover:bg-[#c9a227] hover:text-[#0a0a0a] hover:border-[#c9a227] hover:scale-105 group"
+              className="mt-8 md:mt-12 inline-flex items-center justify-center gap-3 md:gap-4 rounded-full border border-[#c9a227]/40 px-8 py-4 md:px-10 md:py-5 text-[#c9a227] transition-all duration-700 hover:bg-[#c9a227] hover:text-[#0a0a0a] hover:border-[#c9a227] hover:scale-105 active:scale-95 group"
             >
               <span className="text-sm tracking-widest font-medium">{section.cta}</span>
               <svg
